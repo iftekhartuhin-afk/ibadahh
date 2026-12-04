@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b5d4b">
-<title>আমার ইবাদাহ</title>
+<title>Ibadah</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ibadah">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f6f4;--card:#fff;--ink:#16322b;--mute:#5d746c;--line:#dbe5e0;--acc:#0b7a5e;--acc2:#d9efe6;--warn:#8a2a2a;--warnbg:#fbeeee;--gold:#c58a1b;
@@ -82,9 +87,11 @@ details{border-bottom:1px solid var(--line);padding:10px 0}details:last-child{bo
 .g5{grid-template-columns:repeat(5,1fr);padding:8px 0}.g5 i{width:48px;height:48px;font-size:21px}.g5 small{color:var(--mute);font-size:11px}.g5 .done i{background:var(--acc)}
 .ban{margin:14px 14px 0;border-radius:16px;padding:18px;color:#fff;background:linear-gradient(135deg,#0b7a5e,#4a3b8f)}.ban b{font-size:18px;display:block;margin-bottom:4px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 14px 0}.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px}.chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.stp button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px}
+#ins{display:none;position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:30;align-items:center;gap:8px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.15)}#ins span{flex:1;font-size:14px;line-height:1.3}#ins .y{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600}#ins .x{background:none;border:0;font-size:20px;color:var(--mute);padding:4px 8px}
 </style>
 </head>
 <body>
+<div id="ins"><span>📲 <b>Ibadah</b> অ্যাপ হিসেবে ইনস্টল করুন</span><button class="y" id="insY">ইনস্টল</button><button class="x" id="insN" aria-label="বন্ধ">✕</button></div>
 <div class="wrap">
 
 <section class="view on" id="v-home">
@@ -381,24 +388,44 @@ const ytId=u=>{u=(u||"").trim();const m=u.match(/(?:youtu\.be\/|v=|embed\/|live\
 const svv=()=>store.set("vids",vids);
 const ago=d=>{const m=Math.floor((Date.now()-d)/6e4);if(m<60)return bn(Math.max(m,1))+" মিনিট আগে";const h=Math.floor(m/60);return h<24?bn(h)+" ঘন্টা আগে":bn(Math.floor(h/24))+" দিন আগে"};
 document.querySelector(".wrap").insertAdjacentHTML("beforeend",`<section class="view" id="v-video">
-<div class="row" style="padding:14px 14px 4px"><h1 style="margin:0;font-size:22px">▶ ভিডিও</h1><span><button class="btn" data-vt="s">🔍</button> <button class="btn" data-vt="a">➕</button></span></div>
+<div id="vhd" class="row" style="padding:14px 14px 4px"><h1 style="margin:0;font-size:22px">▶ ভিডিও</h1><span><button class="btn" data-vt="s">🔍</button> <button class="btn" data-vt="a">➕</button></span></div>
 <div id="vtime" style="padding:0 14px"></div>
-<div id="vsa" style="display:none;padding:8px 14px 0"><input id="vs" placeholder="খুঁজুন" style="width:100%;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px"></div>
-<div id="vadp" class="card" style="display:none"><div class="fld"><input id="vu" placeholder="ইউটিউব লিংক পেস্ট করুন" style="width:100%"></div><div class="fld"><input id="vt" placeholder="শিরোনাম (খালি রাখলে নিজে আনবে)" style="width:100%"></div><div class="fld"><select id="vc">${VC.map(c=>`<option>${c}</option>`).join("")}</select><button class="btn p" id="vadd">যোগ করুন</button></div><p class="sub" id="vmsg"></p></div>
+<div id="vpan"><div id="vsa" style="display:none;padding:8px 14px 0"><input id="vs" placeholder="খুঁজুন" style="width:100%;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px"></div>
+<div id="vadp" class="card" style="display:none"><div class="fld"><input id="vu" placeholder="ইউটিউব লিংক পেস্ট করুন" style="width:100%"></div><div class="fld"><input id="vt" placeholder="শিরোনাম (খালি রাখলে নিজে আনবে)" style="width:100%"></div><div class="fld"><select id="vc">${VC.map(c=>`<option>${c}</option>`).join("")}</select><button class="btn p" id="vadd">যোগ করুন</button></div><div class="fld"><button class="btn" id="vimp" style="flex:1">📥 প্লেলিস্ট/চ্যানেল থেকে সব আনুন</button></div><p class="sub">প্লেলিস্ট বা চ্যানেল লিংক পেস্ট করে এই বাটন চাপুন। (নিচের ⚙ এ YouTube API কী লাগবে)</p><p class="sub" id="vmsg"></p></div></div>
 <div id="vp"></div><div class="chips" id="vch"></div><div id="vl" style="padding-top:12px"></div>
-<div class="card"><details><summary>⚙ দৈনিক সীমা ও ব্যাকআপ</summary><div class="fld"><label>দৈনিক সীমা (মিনিট, ০ = সীমা নেই)</label><input id="vlim" type="number"></div><textarea id="vj" rows="3" style="width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px"></textarea><div class="fld"><button class="btn" id="vex">এক্সপোর্ট</button><button class="btn" id="vim">ইম্পোর্ট</button></div></details></div></section>`);
+<div class="card" id="vset"><details><summary>⚙ দৈনিক সীমা ও ব্যাকআপ</summary><div class="fld"><label>YouTube API কী (প্লেলিস্ট/চ্যানেল ইমপোর্টের জন্য)</label></div><input id="vkey" type="password" placeholder="AIza…" style="width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px"><div class="fld"><label>দৈনিক সীমা (মিনিট, ০ = সীমা নেই)</label><input id="vlim" type="number"></div><textarea id="vj" rows="3" style="width:100%;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px"></textarea><div class="fld"><button class="btn" id="vex">এক্সপোর্ট</button><button class="btn" id="vim">ইম্পোর্ট</button></div></details></div></section>`);
 const vlist=()=>vids.map((v,i)=>i).filter(i=>(vf=="সব"||vids[i].c==vf)&&(!vq||vids[i].t.includes(vq)));
 const vcard=i=>{const v=vids[i];return `<div style="margin-bottom:20px"><button data-vp="${i}" style="display:block;width:100%;padding:0;border:0;background:none"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--acc2)"></button><div style="display:flex;gap:10px;padding:10px 14px 0"><span style="width:38px;height:38px;border-radius:50%;background:var(--acc2);display:grid;place-items:center;flex:none">${VI[VC.indexOf(v.c)]||"▶️"}</span><button data-vp="${i}" style="flex:1;background:none;border:0;padding:0;text-align:left"><b style="display:block;line-height:1.35">${esc(v.t)}</b><small class="sub">${v.c}${v.d?" • "+ago(v.d):""}</small></button><button class="chp" data-vd="${i}" aria-label="মুছুন">🗑</button></div></div>`};
 function renderTime(){const s=wt[key(new Date())]||0;$("#vtime").innerHTML=`<div class="sub" style="display:flex;justify-content:space-between"><span>আজ দেখা: <b>${bn(Math.floor(s/60))} মিনিট</b></span><span>${vlim>0?"সীমা: "+bn(vlim)+" মিনিট":"সীমা নেই"}</span></div>`+(vlim>0?`<div class="bar"><i style="width:${Math.min(100,s/(vlim*60)*100)}%"></i></div>`:"")}
 function renderVideo(){const v=vids[vcur],w=vcur>=0&&v;
- $("#vch").style.display=$("#vl").style.display=w?"none":"";
+ $("#vch").style.display=$("#vl").style.display=$("#vhd").style.display=$("#vpan").style.display=$("#vset").style.display=w?"none":"";
  if(w){const over=vlim>0&&(wt[key(new Date())]||0)>=vlim*60,sug=vids.map((x,i)=>i).filter(i=>i!=vcur&&vids[i].c==v.c);
   $("#vp").innerHTML=`<div style="position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:#000">`+(over?`<div style="aspect-ratio:16/9;display:grid;place-items:center;color:#fff;text-align:center;padding:16px">⏳ আজকের সীমা শেষ।<br>কাল আবার দেখুন।</div>`:`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1&autoplay=1" title="video" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="display:block;width:100%;aspect-ratio:16/9;border:0"></iframe>`)+`</div><div style="padding:12px 14px"><b style="font-size:18px;line-height:1.35">${esc(v.t)}</b><p class="sub">${v.c}</p><div class="row" style="justify-content:flex-start;gap:8px"><button class="btn" data-vn="0">← ফিডে ফিরুন</button><a class="btn" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">ইউটিউবে খুলুন</a></div></div><h3 style="padding:0 14px;margin:4px 0 10px">${v.c} — আরও ভিডিও</h3>`+(sug.length?sug.map(vcard).join(""):`<p class="sub" style="padding:0 14px">এই ক্যাটাগরিতে আর ভিডিও নেই।</p>`)}
  else{$("#vp").innerHTML="";const L=vlist();
   $("#vch").innerHTML=["সব",...VC].map(c=>`<button class="${c==vf?"on":""}" data-vc="${c}">${c}</button>`).join("");
   $("#vl").innerHTML=L.length?L.map(vcard).join(""):`<div class="card"><p class="sub">কোনো ভিডিও নেই। ➕ চেপে ইউটিউব লিংক দিন।</p></div>`}
- $("#vlim").value=vlim;renderTime()}
+ $("#vlim").value=vlim;if(document.activeElement!==$("#vkey"))$("#vkey").value=yk;renderTime()}
 function renderPlayer(){}
+let yk=store.get("yk","");
+const vmsg=t=>{$("#vmsg").textContent=t};
+async function importSrc(){
+ const u=$("#vu").value.trim();if(!yk){vmsg("আগে নিচের ⚙ থেকে YouTube API কী দিন");return}
+ try{let pl=(u.match(/[?&]list=([\w-]+)/)||[])[1];
+  if(!pl){let q=null;const ch=u.match(/youtube\.com\/channel\/(UC[\w-]{22})/),hd=u.match(/youtube\.com\/@([\w.-]+)/),us=u.match(/youtube\.com\/user\/([\w.-]+)/);
+   if(ch)q="id="+ch[1];else if(hd)q="forHandle=%40"+hd[1];else if(us)q="forUsername="+us[1];
+   if(!q){vmsg("সঠিক প্লেলিস্ট বা চ্যানেল লিংক দিন");return}
+   vmsg("চ্যানেল খোঁজা হচ্ছে…");
+   const r=await(await fetch("https://www.googleapis.com/youtube/v3/channels?part=contentDetails&"+q+"&key="+encodeURIComponent(yk))).json();
+   pl=r.items&&r.items[0]&&r.items[0].contentDetails.relatedPlaylists.uploads;
+   if(!pl){vmsg(r.error?r.error.message:"চ্যানেল পাওয়া যায়নি");return}}
+  let tok="",n=0;const cat=$("#vc").value;
+  do{vmsg("আনা হচ্ছে… "+bn(n)+"টি");
+   const r=await(await fetch("https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId="+pl+(tok?"&pageToken="+tok:"")+"&key="+encodeURIComponent(yk))).json();
+   if(r.error){vmsg(r.error.message);break}
+   (r.items||[]).forEach(it=>{const s=it.snippet,id=s.resourceId&&s.resourceId.videoId;if(id&&s.title!="Private video"&&s.title!="Deleted video"&&!vids.some(v=>v.id==id)){vids.push({id,t:s.title,c:cat,d:Date.parse(s.publishedAt)||0});n++}});
+   tok=r.nextPageToken||""}while(tok&&n<500);
+  vids.sort((a,b)=>(b.d||0)-(a.d||0));svv();vcur=-1;renderVideo();vmsg(bn(n)+"টি ভিডিও যোগ হয়েছে ✓")
+ }catch(e){vmsg("নেটওয়ার্ক বা API সমস্যা: "+e.message)}}
 $("#v-video").addEventListener("click",e=>{const t=e.target;let b;
  if(b=t.closest("[data-vc]")){vf=b.dataset.vc;renderVideo()}
  else if(b=t.closest("[data-vp]")){vcur=+b.dataset.vp;renderVideo();scrollTo(0,0)}
@@ -408,9 +435,10 @@ $("#v-video").addEventListener("click",e=>{const t=e.target;let b;
  else if(t.id=="vadd"){const u=$("#vu").value;if(/\/shorts\//.test(u)){$("#vmsg").textContent="শর্টস যোগ করা যাবে না (ফোকাসের জন্য)";return}const id=ytId(u);if(!id){$("#vmsg").textContent="সঠিক ইউটিউব লিংক দিন";return}if(vids.some(v=>v.id==id)){$("#vmsg").textContent="এটি আগেই যোগ আছে";return}
   const nv={id,t:$("#vt").value.trim(),c:$("#vc").value,d:Date.now()};vids.unshift(nv);if(!nv.t){nv.t="ভিডিও "+bn(vids.length);fetch("https://noembed.com/embed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id)).then(r=>r.json()).then(j=>{if(j&&j.title){nv.t=j.title;svv();renderVideo()}}).catch(()=>{})}
   svv();$("#vu").value="";$("#vt").value="";$("#vmsg").textContent="যোগ হয়েছে ✓";renderVideo()}
+ else if(t.id=="vimp"){importSrc()}
  else if(t.id=="vex"){$("#vj").value=JSON.stringify(vids)}
  else if(t.id=="vim"){try{JSON.parse($("#vj").value).forEach(v=>{if(v&&ytId(v.id)&&!vids.some(x=>x.id==v.id))vids.push({id:v.id,t:String(v.t||""),c:VC.includes(v.c)?v.c:"অন্যান্য",d:v.d||0})});svv();renderVideo()}catch(x){}}});
-$("#v-video").addEventListener("input",e=>{if(e.target.id=="vs"){vq=e.target.value.trim();renderVideo()}if(e.target.id=="vlim"){vlim=+e.target.value||0;store.set("vlim",vlim);renderTime()}});
+$("#v-video").addEventListener("input",e=>{if(e.target.id=="vs"){vq=e.target.value.trim();renderVideo()}if(e.target.id=="vkey"){yk=e.target.value.trim();store.set("yk",yk)}if(e.target.id=="vlim"){vlim=+e.target.value||0;store.set("vlim",vlim);renderTime()}});
 setInterval(()=>{if(vcur<0||!$("#v-video").classList.contains("on")||document.hidden)return;const k=key(new Date());wt[k]=(wt[k]||0)+1;if(wt[k]%15==0)store.set("wt",wt);renderTime();if(vlim>0&&wt[k]==vlim*60)renderVideo()},1000);
 /* ---- 99 names ---- */
 const N99="الرحمن|আর-রাহমান|পরম করুণাময়;الرحيم|আর-রাহীম|অতি দয়ালু;الملك|আল-মালিক|অধিপতি;القدوس|আল-কুদ্দূস|অতি পবিত্র;السلام|আস-সালাম|শান্তিদাতা;المؤمن|আল-মু’মিন|নিরাপত্তাদাতা;المهيمن|আল-মুহাইমিন|রক্ষাকারী;العزيز|আল-আযীয|পরাক্রমশালী;الجبار|আল-জাব্বার|প্রবল শক্তিমান;المتكبر|আল-মুতাকাব্বির|মহিমান্বিত;الخالق|আল-খালিক|সৃষ্টিকর্তা;البارئ|আল-বারি|উদ্ভাবক;المصور|আল-মুসাওয়ির|আকৃতিদাতা;الغفار|আল-গাফফার|পরম ক্ষমাশীল;القهار|আল-কাহহার|মহাপরাক্রমশালী;الوهاب|আল-ওয়াহহাব|মহাদাতা;الرزاق|আর-রাযযাক|রিযিকদাতা;الفتاح|আল-ফাত্তাহ|মহাবিজয়দাতা;العليم|আল-আলীম|সর্বজ্ঞ;القابض|আল-কাবিদ|সংকুচিতকারী;الباسط|আল-বাসিত|প্রসারণকারী;الخافض|আল-খাফিদ|অবনতকারী;الرافع|আর-রাফি|উন্নতকারী;المعز|আল-মুইয্য|সম্মানদাতা;المذل|আল-মুযিল্ল|লাঞ্ছনাদাতা;السميع|আস-সামী|সর্বশ্রোতা;البصير|আল-বাসীর|সর্বদ্রষ্টা;الحكم|আল-হাকাম|বিচারক;العدل|আল-আদল|ন্যায়পরায়ণ;اللطيف|আল-লাতীফ|সূক্ষ্মদর্শী, অতি সদয়;الخبير|আল-খাবীর|সম্যক অবগত;الحليم|আল-হালীম|সহনশীল;العظيم|আল-আযীম|মহান;الغفور|আল-গাফূর|ক্ষমাশীল;الشكور|আশ-শাকূর|গুণগ্রাহী;العلي|আল-আলী|সমুন্নত;الكبير|আল-কাবীর|সুমহান;الحفيظ|আল-হাফীয|রক্ষক;المقيت|আল-মুকীত|শক্তি ও খাদ্যদাতা;الحسيب|আল-হাসীব|হিসাব গ্রহণকারী;الجليل|আল-জালীল|মহিমাময়;الكريم|আল-কারীম|মহানুভব;الرقيب|আর-রাকীব|পর্যবেক্ষক;المجيب|আল-মুজীব|কবুলকারী;الواسع|আল-ওয়াসি|প্রশস্ত, সর্বব্যাপী;الحكيم|আল-হাকীম|প্রজ্ঞাময়;الودود|আল-ওয়াদূদ|প্রেমময়;المجيد|আল-মাজীদ|গৌরবময়;الباعث|আল-বায়িস|পুনরুত্থানকারী;الشهيد|আশ-শাহীদ|সাক্ষী;الحق|আল-হক্ব|সত্য;الوكيل|আল-ওয়াকীল|কর্মবিধায়ক;القوي|আল-কাওয়ী|শক্তিমান;المتين|আল-মাতীন|সুদৃঢ়;الولي|আল-ওয়ালী|অভিভাবক, বন্ধু;الحميد|আল-হামীদ|প্রশংসিত;المحصي|আল-মুহসী|গণনাকারী;المبدئ|আল-মুবদি|সূচনাকারী;المعيد|আল-মুঈদ|পুনরাবৃত্তিকারী;المحيي|আল-মুহয়ী|জীবনদাতা;المميت|আল-মুমীত|মৃত্যুদাতা;الحي|আল-হাইয়ু|চিরঞ্জীব;القيوم|আল-কাইয়ূম|চিরস্থায়ী, সবকিছুর ধারক;الواجد|আল-ওয়াজিদ|অভাবমুক্ত, সবকিছুর প্রাপক;الماجد|আল-মাজিদ|মহিমাময়;الواحد|আল-ওয়াহিদ|এক;الأحد|আল-আহাদ|অদ্বিতীয়;الصمد|আস-সামাদ|অমুখাপেক্ষী;القادر|আল-কাদির|সর্বশক্তিমান;المقتدر|আল-মুক্তাদির|ক্ষমতাবান;المقدم|আল-মুকাদ্দিম|অগ্রবর্তীকারী;المؤخر|আল-মুআখখির|পশ্চাদবর্তীকারী;الأول|আল-আউওয়াল|আদি;الآخر|আল-আখির|অন্ত;الظاهر|আয-যাহির|প্রকাশ্য;الباطن|আল-বাতিন|গোপন;الوالي|আল-ওয়ালি|পরিচালক;المتعالي|আল-মুতাআলী|সর্বোচ্চ মর্যাদাবান;البر|আল-বার্র|পরম সদাচারী;التواب|আত-তাওয়াব|তাওবা কবুলকারী;المنتقم|আল-মুনতাকিম|ন্যায়ের প্রতিফলদাতা;العفو|আল-আফুওউ|মার্জনাকারী;الرؤوف|আর-রাউফ|অতি স্নেহশীল;مالك الملك|মালিকুল মুলক|সার্বভৌমত্বের মালিক;ذو الجلال والإكرام|যুল জালালি ওয়াল ইকরাম|মহিমা ও সম্মানের অধিকারী;المقسط|আল-মুকসিত|ন্যায়বিচারক;الجامع|আল-জামি|একত্রকারী;الغني|আল-গানী|অভাবমুক্ত;المغني|আল-মুগনী|অভাব দূরকারী;المانع|আল-মানি|প্রতিরোধকারী;الضار|আদ-দ্বার্র|ক্ষতির নিয়ন্ত্রক;النافع|আন-নাফি|উপকারের নিয়ন্ত্রক;النور|আন-নূর|জ্যোতি;الهادي|আল-হাদী|পথপ্রদর্শক;البديع|আল-বাদী|অনন্য সৃষ্টিকর্তা;الباقي|আল-বাকী|চিরস্থায়ী;الوارث|আল-ওয়ারিস|উত্তরাধিকারী;الرشيد|আর-রাশীদ|সঠিক পথপ্রদর্শক;الصبور|আস-সাবূর|পরম ধৈর্যশীল".split(";").map(x=>x.split("|"));
@@ -422,6 +450,13 @@ $("#v-n99").addEventListener("input",e=>{if(e.target.id=="nq")renderN99(e.target
 renderN99();
 renderQuran();
 renderHome();renderTrack();renderTas();renderQ();renderKz();zk();renderExtra();renderAmal();renderAlarm();$("#loc2").textContent=loc.name;setInterval(()=>{renderHome();chkAlarm();$("#loc2").textContent=loc.name},1000);setInterval(renderExtra,30000);
+/* ---- PWA install ---- */
+let dip=null;const insHide=()=>{$("#ins").style.display="none"};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;let t=0;try{t=+localStorage.getItem("insX")||0}catch(x){}if(Date.now()-t>3*864e5)$("#ins").style.display="flex"});
+$("#insY").onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(x){}dip=null;insHide()};
+$("#insN").onclick=()=>{insHide();try{localStorage.setItem("insX",String(Date.now()))}catch(x){}};
+window.addEventListener("appinstalled",()=>{insHide();dip=null});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>
